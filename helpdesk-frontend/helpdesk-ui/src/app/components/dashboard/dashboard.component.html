@@ -1,0 +1,150 @@
+
+<div class="dashboard-container">
+
+  <!-- Dashboard Header -->
+  <div class="dashboard-header">
+
+    <div class="welcome-section">
+      <span class="dashboard-label">EMPLOYEE PORTAL</span>
+      <h2>HelpDesk Dashboard</h2>
+      <p>Welcome back! Here's an overview of your support tickets.</p>
+    </div>
+
+    <div class="header-actions">
+      <a routerLink="/create-ticket" class="create-button">
+        <span>＋</span> Create Ticket
+      </a>
+
+      <button class="logout-btn" (click)="logout()">
+        Logout
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Loading and Error Messages -->
+  <p *ngIf="loading" class="loading-message">
+    Loading dashboard...
+  </p>
+
+  <p *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </p>
+
+  <div *ngIf="!loading && !errorMessage">
+
+    <!-- Statistics Cards -->
+    <div class="statistics">
+
+      <div class="stat-card total">
+        <div class="stat-icon">🎫</div>
+        <div>
+          <h3>Total Tickets</h3>
+          <p>{{ totalTickets }}</p>
+        </div>
+      </div>
+
+      <div class="stat-card open">
+        <div class="stat-icon">📂</div>
+        <div>
+          <h3>Open Tickets</h3>
+          <p>{{ openTickets }}</p>
+        </div>
+      </div>
+
+      <div class="stat-card progress">
+        <div class="stat-icon">⚙️</div>
+        <div>
+          <h3>In Progress</h3>
+          <p>{{ inProgressTickets }}</p>
+        </div>
+      </div>
+
+      <div class="stat-card closed">
+        <div class="stat-icon">✅</div>
+        <div>
+          <h3>Closed Tickets</h3>
+          <p>{{ closedTickets }}</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Recent Tickets -->
+    <div class="recent-section">
+
+      <div class="recent-header">
+        <div>
+          <h3>Recent Tickets</h3>
+          <p>Your latest support requests</p>
+        </div>
+
+        <a routerLink="/tickets" class="view-all-button">
+          View All Tickets →
+        </a>
+      </div>
+
+      <p *ngIf="recentTickets.length === 0" class="empty-message">
+        No tickets available.
+      </p>
+
+      <table *ngIf="recentTickets.length > 0">
+
+        <thead>
+          <tr>
+            <th>Ticket ID</th>
+            <th>Ticket Title</th>
+            <th>Category</th>
+            <th>Priority</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let ticket of recentTickets">
+
+            <td>
+              <span class="ticket-id">#{{ ticket.id }}</span>
+            </td>
+
+            <td>
+              <a
+                [routerLink]="['/tickets', ticket.id]"
+                class="ticket-title"
+              >
+                {{ ticket.title }}
+              </a>
+            </td>
+
+            <td>{{ ticket.categoryName }}</td>
+
+            <td>
+              <span
+                class="priority-badge"
+                [ngClass]="ticket.priority.toLowerCase()"
+              >
+                {{ ticket.priority }}
+              </span>
+            </td>
+
+            <td>
+              <span
+                class="status-badge"
+                [ngClass]="ticket.status.toLowerCase()"
+              >
+                {{ ticket.status.replace('_', ' ') }}
+              </span>
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+</div>
