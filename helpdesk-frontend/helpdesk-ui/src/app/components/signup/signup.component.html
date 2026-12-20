@@ -1,0 +1,122 @@
+
+<div class="signup-container">
+
+  <div class="signup-card">
+
+    <div class="brand-section">
+      <div class="brand-icon">🎫</div>
+      <span class="brand-label">HELPDESK PORTAL</span>
+    </div>
+
+    <div class="signup-heading">
+      <h2>Create Account</h2>
+      <p class="subtitle">Register for your HelpDesk account</p>
+    </div>
+
+    <form #signupForm="ngForm" (ngSubmit)="onSignup()">
+
+      <div class="form-group">
+        <label>Full Name</label>
+
+        <input
+          type="text"
+          name="name"
+          [(ngModel)]="name"
+          placeholder="Enter your full name"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Email Address</label>
+
+        <input
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          placeholder="Enter your email"
+          required
+          email
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+
+        <div class="password-wrapper">
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            name="password"
+            [(ngModel)]="password"
+            placeholder="Create a password"
+            required
+            minlength="8"
+          />
+
+          <button
+            type="button"
+            class="toggle-password"
+            (click)="showPassword = !showPassword"
+            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+          >
+            <span *ngIf="!showPassword">👁</span>
+            <span *ngIf="showPassword">🙈</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Confirm Password</label>
+
+        <div class="password-wrapper">
+          <input
+            [type]="showConfirmPassword ? 'text' : 'password'"
+            name="confirmPassword"
+            [(ngModel)]="confirmPassword"
+            placeholder="Confirm your password"
+            required
+          />
+
+          <button
+            type="button"
+            class="toggle-password"
+            (click)="showConfirmPassword = !showConfirmPassword"
+            [attr.aria-label]="showConfirmPassword ? 'Hide password' : 'Show password'"
+          >
+            <span *ngIf="!showConfirmPassword">👁</span>
+            <span *ngIf="showConfirmPassword">🙈</span>
+          </button>
+        </div>
+      </div>
+
+      <p class="success-message" *ngIf="message">
+        {{ message }}
+      </p>
+
+      <p class="error-message" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </p>
+
+      <button
+        type="submit"
+        class="submit-button"
+        [disabled]="signupForm.invalid || isLoading">
+
+        {{ isLoading ? 'Creating Account...' : 'Create Account →' }}
+
+      </button>
+
+    </form>
+
+    <div class="login-link">
+      <p>Already have an account?</p>
+      <a routerLink="/login">Sign In</a>
+    </div>
+
+    <div class="signup-footer">
+      Secure IT Support & Ticket Management
+    </div>
+
+  </div>
+
+</div>
