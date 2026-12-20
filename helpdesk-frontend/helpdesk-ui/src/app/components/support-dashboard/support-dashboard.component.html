@@ -1,0 +1,225 @@
+
+<div class="support-dashboard">
+
+  <!-- Header -->
+  <div class="dashboard-header">
+
+    <div class="welcome-section">
+      <span class="dashboard-label">SUPPORT AGENT PORTAL</span>
+      <h2>Support Agent Dashboard</h2>
+      <p>Manage and track your assigned support tickets.</p>
+    </div>
+
+    <button class="refresh-button" (click)="loadAssignedTickets()">
+      ↻ Refresh
+    </button>
+
+  </div>
+
+  <!-- Statistics -->
+  <div class="stats-container">
+
+    <div class="stat-card total">
+      <div class="stat-icon">🎫</div>
+      <div>
+        <h3>Total Tickets</h3>
+        <h2>{{ totalTickets }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card open">
+      <div class="stat-icon">📂</div>
+      <div>
+        <h3>Open Tickets</h3>
+        <h2>{{ openTickets }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card progress">
+      <div class="stat-icon">⚙️</div>
+      <div>
+        <h3>In Progress</h3>
+        <h2>{{ inProgressTickets }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card resolved">
+      <div class="stat-icon">✅</div>
+      <div>
+        <h3>Resolved</h3>
+        <h2>{{ resolvedTickets }}</h2>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Loading -->
+  <p *ngIf="loading" class="loading-message">
+    Loading assigned tickets...
+  </p>
+
+  <!-- Error -->
+  <p *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </p>
+
+  <!-- Assigned Tickets -->
+  <div class="ticket-section" *ngIf="!loading && !errorMessage">
+
+    <div class="section-header">
+      <div>
+        <h3>My Assigned Tickets</h3>
+        <p>Track and update your assigned support requests.</p>
+      </div>
+
+      <span class="ticket-count">
+        {{ filteredTickets.length }} of {{ totalTickets }} Tickets
+      </span>
+    </div>
+
+    <!-- Search and Filters -->
+    <div class="filter-container">
+
+      <div class="search-box">
+        <span>⌕</span>
+        <input
+          type="text"
+          placeholder="Search by ID, title, priority or status..."
+          [(ngModel)]="searchText"
+        />
+      </div>
+
+      <select
+        class="filter-select"
+        [(ngModel)]="statusFilter"
+        name="statusFilter"
+      >
+        <option value="ALL">All Status</option>
+        <option value="OPEN">Open</option>
+        <option value="IN_PROGRESS">In Progress</option>
+        <option value="RESOLVED">Resolved</option>
+        <option value="CLOSED">Closed</option>
+      </select>
+
+      <select
+        class="filter-select"
+        [(ngModel)]="priorityFilter"
+        name="priorityFilter"
+      >
+        <option value="ALL">All Priorities</option>
+        <option value="LOW">Low</option>
+        <option value="MEDIUM">Medium</option>
+        <option value="HIGH">High</option>
+        <option value="CRITICAL">Critical</option>
+      </select>
+
+      <button
+        class="reset-button"
+        type="button"
+        (click)="resetFilters()"
+      >
+        Reset Filters
+      </button>
+
+    </div>
+
+    <!-- No Assigned Tickets -->
+    <div
+      *ngIf="tickets.length === 0"
+      class="empty-message"
+    >
+      No tickets assigned to you yet.
+    </div>
+
+    <!-- No Filter Results -->
+    <div
+      *ngIf="tickets.length > 0 && filteredTickets.length === 0"
+      class="empty-message"
+    >
+      No matching tickets found. Try changing your search or filters.
+    </div>
+
+    <!-- Ticket Table -->
+    <table *ngIf="filteredTickets.length > 0">
+
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Ticket Title</th>
+          <th>Employee</th>
+          <th>Category</th>
+          <th>Priority</th>
+          <th>Current Status</th>
+          <th>Update Status</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr *ngFor="let ticket of filteredTickets">
+
+          <td>
+            <span class="ticket-id">#{{ ticket.id }}</span>
+          </td>
+
+          <td>{{ ticket.title }}</td>
+
+          <td>{{ ticket.employeeName }}</td>
+
+          <td>{{ ticket.categoryName }}</td>
+
+          <td>
+            <span
+              class="priority-badge"
+              [ngClass]="ticket.priority.toLowerCase()"
+            >
+              {{ ticket.priority }}
+            </span>
+          </td>
+
+          <td>
+            <span
+              class="status-badge"
+              [ngClass]="ticket.status.toLowerCase()"
+            >
+              {{ ticket.status.replace('_', ' ') }}
+            </span>
+          </td>
+
+          <td>
+            <div class="status-actions">
+
+              <select
+                [value]="selectedStatuses[ticket.id] || ''"
+                (change)="onStatusSelect(ticket.id, $any($event.target).value)"
+              >
+                <option value="">Select Status</option>
+                <option value="OPEN">OPEN</option>
+                <option value="IN_PROGRESS">IN PROGRESS</option>
+                <option value="RESOLVED">RESOLVED</option>
+                <option value="CLOSED">CLOSED</option>
+              </select>
+
+              <button
+                class="update-button"
+                (click)="updateStatus(ticket.id)"
+              >
+                Update
+              </button>
+
+            </div>
+          </td>
+
+        </tr>
+
+      </tbody>
+
+    </table>
+
+    <p *ngIf="statusMessage" class="status-message">
+      {{ statusMessage }}
+    </p>
+
+  </div>
+
+</div>
