@@ -1,0 +1,308 @@
+<div class="admin-dashboard">
+  <div class="dashboard-header">
+    <div class="header-content">
+      <span class="page-label">ADMINISTRATION</span>
+      <h2>Admin Dashboard</h2>
+      <p>Monitor, assign and manage all support tickets.</p>
+    </div>
+
+    <button class="refresh-btn" (click)="loadAllTickets()">
+      <span>↻</span> Refresh
+    </button>
+  </div>
+
+  <div class="stats-container">
+    <div class="stat-card total-card">
+      <div class="stat-icon">🎫</div>
+      <div>
+        <h3>Total Tickets</h3>
+        <h2>{{ totalTickets }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card open-card">
+      <div class="stat-icon">📂</div>
+      <div>
+        <h3>Open Tickets</h3>
+        <h2>{{ openTickets }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card progress-card">
+      <div class="stat-icon">⚙️</div>
+      <div>
+        <h3>In Progress</h3>
+        <h2>{{ inProgressTickets }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card resolved-card">
+      <div class="stat-icon">✅</div>
+      <div>
+        <h3>Resolved</h3>
+        <h2>{{ resolvedTickets }}</h2>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard Charts -->
+  <div class="charts-container">
+    <!-- Ticket Status Chart -->
+    <div class="chart-card">
+      <div class="chart-header">
+        <div>
+          <h3>Ticket Status Distribution</h3>
+          <p>Overview of ticket statuses</p>
+        </div>
+        <span class="chart-icon status-icon">📊</span>
+      </div>
+
+      <div class="chart-content">
+        <canvas
+          baseChart
+          [data]="statusChartData"
+          [options]="chartOptions"
+          [type]="'doughnut'"
+        >
+        </canvas>
+      </div>
+    </div>
+
+    <!-- Ticket Priority Chart -->
+    <div class="chart-card">
+      <div class="chart-header">
+        <div>
+          <h3>Ticket Priority Distribution</h3>
+          <p>Overview of ticket priorities</p>
+        </div>
+        <span class="chart-icon priority-icon">🎯</span>
+      </div>
+
+      <div class="chart-content">
+        <canvas
+          baseChart
+          [data]="priorityChartData"
+          [options]="chartOptions"
+          [type]="'doughnut'"
+        >
+        </canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="message-area">
+    <p class="loading-message" *ngIf="loading">Loading tickets...</p>
+    <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>
+    <p class="success-message" *ngIf="assignmentMessage">
+      {{ assignmentMessage }}
+    </p>
+  </div>
+
+  <div class="ticket-section" *ngIf="!loading">
+    <div class="section-header">
+      <div>
+        <h3>All Support Tickets</h3>
+        <p>View and manage employee support requests.</p>
+      </div>
+
+      <span class="ticket-count">
+        {{ filteredTickets.length }} of {{ tickets.length }} Tickets
+      </span>
+    </div>
+
+    <div class="filter-container">
+      <!-- Search -->
+      <div class="search-container">
+        <span class="search-icon">🔍</span>
+
+        <input
+          type="text"
+          [(ngModel)]="searchTerm"
+          placeholder="Search by ticket ID, title or employee..."
+        />
+
+        <button
+          *ngIf="searchTerm"
+          class="clear-search"
+          type="button"
+          (click)="searchTerm = ''"
+        >
+          Clear
+        </button>
+      </div>
+
+      <!-- Status Filter -->
+      <div class="filter-group">
+        <label for="statusFilter">Status</label>
+
+        <select
+          id="statusFilter"
+          [(ngModel)]="statusFilter"
+          name="statusFilter"
+        >
+          <option value="ALL">All Status</option>
+          <option value="OPEN">Open</option>
+          <option value="IN_PROGRESS">In Progress</option>
+          <option value="RESOLVED">Resolved</option>
+          <option value="CLOSED">Closed</option>
+        </select>
+      </div>
+
+      <!-- Priority Filter -->
+      <div class="filter-group">
+        <label for="priorityFilter">Priority</label>
+
+        <select
+          id="priorityFilter"
+          [(ngModel)]="priorityFilter"
+          name="priorityFilter"
+        >
+          <option value="ALL">All Priorities</option>
+          <option value="LOW">Low</option>
+          <option value="MEDIUM">Medium</option>
+          <option value="HIGH">High</option>
+          <option value="CRITICAL">Critical</option>
+        </select>
+      </div>
+
+      <!-- Reset Filters -->
+      <button
+        type="button"
+        class="reset-filter-btn"
+        (click)="searchTerm = ''; statusFilter = 'ALL'; priorityFilter = 'ALL'"
+      >
+        Reset Filters
+      </button>
+    </div>
+
+    <div
+      class="empty-state"
+      *ngIf="filteredTickets.length === 0 && !errorMessage"
+    >
+      <span>📭</span>
+      <h3>No tickets found</h3>
+      <p>There are currently no support tickets available.</p>
+    </div>
+
+    <div class="table-wrapper" *ngIf="filteredTickets.length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Employee</th>
+            <th>Category</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Assigned Agent</th>
+            <th>Assign Agent</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let ticket of paginatedTickets">
+            <td class="ticket-id">#{{ ticket.id }}</td>
+
+            <td class="ticket-title">{{ ticket.title }}</td>
+
+            <td>{{ ticket.employeeName }}</td>
+
+            <td>{{ ticket.categoryName }}</td>
+
+            <td>
+              <span
+                class="priority-badge"
+                [ngClass]="'priority-' + ticket.priority.toLowerCase()"
+              >
+                {{ ticket.priority }}
+              </span>
+            </td>
+
+            <td>
+              <span
+                class="status-badge"
+                [ngClass]="'status-' + ticket.status.toLowerCase()"
+              >
+                {{ ticket.status.replace("_", " ") }}
+              </span>
+            </td>
+
+            <td>
+              <span class="agent-name">
+                {{ ticket.assignedToName || "Not assigned" }}
+              </span>
+            </td>
+
+            <td>
+              <div class="assign-controls">
+                <select
+                  [value]="selectedAgents[ticket.id] || ''"
+                  (change)="onAgentSelect(ticket.id, $any($event.target).value)"
+                >
+                  <option value="">Select Agent</option>
+                  <option
+                    *ngFor="let agent of supportAgents"
+                    [value]="agent.id"
+                  >
+                    {{ agent.name }}
+                  </option>
+                </select>
+
+                <button class="assign-btn" (click)="assignTicket(ticket.id)">
+                  Assign
+                </button>
+              </div>
+            </td>
+
+            <td>
+              <button class="delete-btn" (click)="deleteTicket(ticket.id)">
+                Delete
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="pagination-container" *ngIf="filteredTickets.length > 0">
+        <div class="pagination-info">
+          Showing
+          {{ (currentPage - 1) * itemsPerPage + 1 }}
+          -
+          {{
+            currentPage * itemsPerPage > filteredTickets.length
+              ? filteredTickets.length
+              : currentPage * itemsPerPage
+          }}
+          of {{ filteredTickets.length }} tickets
+        </div>
+
+        <div class="pagination-controls">
+          <button
+            type="button"
+            (click)="changePage(currentPage - 1)"
+            [disabled]="currentPage === 1"
+          >
+            Previous
+          </button>
+
+          <button
+            type="button"
+            *ngFor="let page of pageNumbers"
+            (click)="changePage(page)"
+            [class.active]="currentPage === page"
+          >
+            {{ page }}
+          </button>
+
+          <button
+            type="button"
+            (click)="changePage(currentPage + 1)"
+            [disabled]="currentPage === totalPages"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
