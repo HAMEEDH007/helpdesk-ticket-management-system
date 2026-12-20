@@ -1,0 +1,84 @@
+
+<div class="details-container">
+
+  <a routerLink="/tickets" class="back-link">
+    ← Back to Tickets
+  </a>
+
+  <div class="page-heading">
+    <span class="page-label">TICKET MANAGEMENT</span>
+    <h2>Ticket Details</h2>
+    <p>View complete information about this support request.</p>
+  </div>
+
+  <p *ngIf="loading" class="loading-message">
+    Loading ticket details...
+  </p>
+
+  <p *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </p>
+
+  <div *ngIf="ticket as t" class="ticket-card">
+
+    <div class="ticket-header">
+      <div>
+        <span class="ticket-id">TICKET #{{ t.id }}</span>
+        <h3>{{ t.title }}</h3>
+      </div>
+
+      <span
+        class="status-badge"
+        [ngClass]="t.status.toLowerCase()"
+      >
+        {{ t.status.replace('_', ' ') }}
+      </span>
+    </div>
+
+    <div class="ticket-information">
+
+      <div class="detail-row description-row">
+        <strong>Description</strong>
+        <span>{{ t.description }}</span>
+      </div>
+
+      <div class="detail-row">
+        <strong>Employee</strong>
+        <span>{{ t.employeeName }}</span>
+      </div>
+
+      <div class="detail-row">
+        <strong>Assigned Support Agent</strong>
+        <span
+          class="agent-name"
+          [class.unassigned]="!t.assignedToName"
+        >
+          {{ t.assignedToName || 'Not Assigned' }}
+        </span>
+      </div>
+
+      <div class="detail-row">
+        <strong>Category</strong>
+        <span>{{ t.categoryName }}</span>
+      </div>
+
+      <div class="detail-row">
+        <strong>Priority</strong>
+        <span
+          class="priority-badge"
+          [ngClass]="t.priority.toLowerCase()"
+        >
+          {{ t.priority }}
+        </span>
+      </div>
+
+      <div class="detail-row">
+        <strong>Created Date</strong>
+        <span>{{ t.createdAt | date:'medium' }}</span>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

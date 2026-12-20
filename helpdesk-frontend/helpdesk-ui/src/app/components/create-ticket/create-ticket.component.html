@@ -1,0 +1,97 @@
+
+<div class="ticket-page">
+
+  <div class="ticket-container">
+
+    <div class="form-header">
+      <div class="header-icon">🎫</div>
+      <span class="page-label">HELPDESK SUPPORT</span>
+      <h2>Create Support Ticket</h2>
+      <p>Submit your issue and our support team will help you resolve it.</p>
+    </div>
+
+    <div class="message-box" *ngIf="message">
+      {{ message }}
+    </div>
+
+    <form #ticketForm="ngForm" (ngSubmit)="onSubmit()">
+
+      <div class="form-group">
+        <label for="title">Ticket Title <span>*</span></label>
+
+        <input
+          id="title"
+          type="text"
+          name="title"
+          [(ngModel)]="ticket.title"
+          placeholder="e.g. Unable to access company email"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="description">Description <span>*</span></label>
+
+        <textarea
+          id="description"
+          name="description"
+          [(ngModel)]="ticket.description"
+          placeholder="Explain your issue in detail..."
+          rows="6"
+          required
+        ></textarea>
+
+        <small>Provide enough details to help the support team understand your issue.</small>
+      </div>
+
+      <div class="form-row">
+
+        <div class="form-group">
+          <label for="priority">Priority <span>*</span></label>
+
+          <select
+            id="priority"
+            name="priority"
+            [(ngModel)]="ticket.priority"
+            required
+          >
+            <option value="LOW">🟢 Low</option>
+            <option value="MEDIUM">🟡 Medium</option>
+            <option value="HIGH">🔴 High</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="categoryId">Category <span>*</span></label>
+
+          <select
+            id="categoryId"
+            name="categoryId"
+            [(ngModel)]="ticket.categoryId"
+            required
+          >
+            <option [ngValue]="1">Hardware</option>
+            <option [ngValue]="2">Software</option>
+            <option [ngValue]="3">Network</option>
+            <option [ngValue]="4">Email</option>
+          </select>
+        </div>
+
+      </div>
+
+      <div class="form-footer">
+        <button
+          type="submit"
+          [disabled]="ticketForm.invalid"
+          class="submit-btn"
+        >
+          <span>Submit Ticket</span>
+          <span class="submit-arrow">→</span>
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+
+</div>

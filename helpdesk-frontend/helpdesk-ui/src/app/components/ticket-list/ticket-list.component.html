@@ -1,0 +1,160 @@
+
+<div class="ticket-list-container">
+
+  <!-- Header -->
+  <div class="header">
+
+    <div class="header-info">
+      <span class="page-label">TICKET MANAGEMENT</span>
+      <h2>Support Tickets</h2>
+      <p>View and manage your support requests.</p>
+    </div>
+
+    <div class="header-actions">
+
+      <!-- Search -->
+      <div class="search-box">
+        <span>⌕</span>
+        <input
+          type="text"
+          placeholder="Search by ID, title, priority or status..."
+          [(ngModel)]="searchText"
+        />
+      </div>
+
+      <!-- Status Filter -->
+      <select
+        class="filter-select"
+        [(ngModel)]="statusFilter"
+        name="statusFilter"
+      >
+        <option value="ALL">All Status</option>
+        <option value="OPEN">Open</option>
+        <option value="IN_PROGRESS">In Progress</option>
+        <option value="RESOLVED">Resolved</option>
+        <option value="CLOSED">Closed</option>
+      </select>
+
+      <!-- Priority Filter -->
+      <select
+        class="filter-select"
+        [(ngModel)]="priorityFilter"
+        name="priorityFilter"
+      >
+        <option value="ALL">All Priorities</option>
+        <option value="LOW">Low</option>
+        <option value="MEDIUM">Medium</option>
+        <option value="HIGH">High</option>
+        <option value="CRITICAL">Critical</option>
+      </select>
+
+      <!-- Reset -->
+      <button
+        class="reset-button"
+        type="button"
+        (click)="resetFilters()"
+      >
+        Reset
+      </button>
+
+      <!-- Refresh -->
+      <button
+        class="refresh-button"
+        type="button"
+        (click)="loadTickets()"
+      >
+        ↻ Refresh
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- Loading -->
+  <p *ngIf="loading" class="loading-message">
+    Loading tickets...
+  </p>
+
+  <!-- Error -->
+  <p *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </p>
+
+  <!-- Ticket Table -->
+  <div *ngIf="!loading && !errorMessage" class="table-section">
+
+    <p *ngIf="filteredTickets.length === 0" class="empty-message">
+      No tickets found.
+    </p>
+
+    <table *ngIf="filteredTickets.length > 0">
+
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Ticket Title</th>
+          <th>Employee</th>
+          <th>Assigned Agent</th>
+          <th>Category</th>
+          <th>Priority</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr *ngFor="let ticket of filteredTickets">
+
+          <td>
+            <span class="ticket-id">#{{ ticket.id }}</span>
+          </td>
+
+          <td>
+            <a
+              [routerLink]="['/tickets', ticket.id]"
+              class="ticket-title"
+            >
+              {{ ticket.title }}
+            </a>
+          </td>
+
+          <td>{{ ticket.employeeName }}</td>
+
+          <td>
+            <span
+              class="agent-name"
+              [class.unassigned]="!ticket.assignedToName"
+            >
+              {{ ticket.assignedToName || 'Not Assigned' }}
+            </span>
+          </td>
+
+          <td>{{ ticket.categoryName }}</td>
+
+          <td>
+            <span
+              class="priority"
+              [ngClass]="ticket.priority.toLowerCase()"
+            >
+              {{ ticket.priority }}
+            </span>
+          </td>
+
+          <td>
+            <span
+              class="status"
+              [ngClass]="ticket.status.toLowerCase()"
+            >
+              {{ ticket.status.replace('_', ' ') }}
+            </span>
+          </td>
+
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</div>
